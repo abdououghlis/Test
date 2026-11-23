@@ -1,0 +1,74 @@
+{
+  "_description": "Paramètres fiscaux et sociaux de la paie algérienne. Modifiez ce fichier lors de chaque nouvelle Loi de Finances, puis cliquez sur 'Recharger la configuration fiscale' dans l'application.",
+  "version": "LF 2022 (en vigueur depuis le 01/01/2022)",
+
+  "cnas": {
+    "taux_salarial": 0.09,
+    "taux_patronal": 0.26,
+    "_note": "Retenue salariale 9% sur le salaire de poste (assiette de cotisation). Part patronale 26% (information, journal de paie)."
+  },
+
+  "irg": {
+    "arrondi_base_imposable": 10,
+    "_note_arrondi": "La base imposable est arrondie à la dizaine de dinars inférieure avant application du barème (mettre 1 pour désactiver).",
+    "bareme_mensuel": [
+      {"de": 0,      "a": 20000,  "taux": 0.00},
+      {"de": 20000,  "a": 40000,  "taux": 0.23},
+      {"de": 40000,  "a": 80000,  "taux": 0.27},
+      {"de": 80000,  "a": 160000, "taux": 0.30},
+      {"de": 160000, "a": 320000, "taux": 0.33},
+      {"de": 320000, "a": null,   "taux": 0.35}
+    ],
+    "abattement": {
+      "taux": 0.40,
+      "minimum": 1000,
+      "maximum": 1500
+    },
+    "seuil_exoneration": 30000,
+    "lissage_standard": {
+      "_note": "Pour un imposable compris entre 'de' (exclu) et 'a' (exclu) : IRG = IRG_apres_abattement x coef_multiplicateur - constante_soustraite",
+      "de": 30000,
+      "a": 35000,
+      "coef_multiplicateur": 2.6862745098039214,
+      "_coef": "137/51",
+      "constante_soustraite": 3490.625,
+      "_constante": "27925/8"
+    },
+    "lissage_handicapes_retraites": {
+      "_note": "Travailleurs handicapés (moteurs, mentaux, non-voyants, sourds-muets) et retraités du régime général : IRG = IRG_apres_abattement x 93/61 - 81213/41",
+      "de": 30000,
+      "a": 42500,
+      "coef_multiplicateur": 1.5245901639344261,
+      "_coef": "93/61",
+      "constante_soustraite": 1980.8048780487804,
+      "_constante": "81213/41"
+    }
+  },
+
+  "temps_travail": {
+    "jours_ouvrables_mois": 22,
+    "heures_mensuelles": 173.33,
+    "_note": "Base de proratisation des absences (jours) et taux horaire = salaire de base / heures mensuelles."
+  },
+
+  "heures_supplementaires": {
+    "majoration_1": 0.50,
+    "majoration_2": 0.75,
+    "majoration_3": 1.00
+  },
+
+  "iep": {
+    "taux_par_annee_defaut": 0.01,
+    "plafond_taux": 0.50,
+    "_note": "IEP = salaire de base x taux par année d'ancienneté x nombre d'années (plafonné). Le taux peut être surchargé employé par employé."
+  },
+
+  "allocations_familiales": {
+    "seuil_salaire_bas": 15000,
+    "montant_enfant_salaire_bas": 600,
+    "nombre_max_enfants_taux_majore": 5,
+    "montant_enfant_standard": 300,
+    "salaire_unique": 800,
+    "_note": "AF : 600 DA/enfant (5 premiers) si salaire de poste <= seuil, sinon 300 DA/enfant. Salaire unique accordé au salarié marié dont le conjoint est sans revenu."
+  }
+}
