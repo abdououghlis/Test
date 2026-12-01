@@ -115,6 +115,7 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
     --add-data "tax_config.json;." ^
     --add-data "assets;assets" ^
     --collect-data customtkinter ^
+    --hidden-import tkinter ^
     --hidden-import PIL._tkinter_finder ^
     --exclude-module pytest ^
     main.py
