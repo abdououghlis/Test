@@ -54,8 +54,19 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM --- 4. Verification de l'executable genere
+start /wait "" dist\PaieDZ.exe --selftest selftest.txt
+type selftest.txt
+findstr /c:"ECHEC" selftest.txt >nul
+if not errorlevel 1 (
+    echo.
+    echo L'executable genere est incomplet : envoyez le texte ci-dessus au support.
+    pause
+    exit /b 1
+)
+
 echo.
-echo Executable genere : dist\PaieDZ.exe
+echo Executable genere et verifie : dist\PaieDZ.exe
 pause
 exit /b 0
 

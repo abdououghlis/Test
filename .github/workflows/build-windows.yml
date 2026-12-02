@@ -1,0 +1,61 @@
+# Compile PaieDZ.exe sur un serveur Windows de GitHub, le teste, puis le publie :
+#  - en artefact de l'exécution (onglet Actions) ;
+#  - dans la release « PaieDZ (dernière version) » (page Releases du dépôt).
+name: Compilation Windows
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Vérifier tkinter
+        run: python -c "import tkinter; tkinter.Tcl(); print('Tk', tkinter.TkVersion)"
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Tests unitaires
+        run: python -m pytest -q
+
+      - name: Compiler PaieDZ.exe
+        run: pyinstaller --noconfirm --clean PaieDZ.spec
+
+      - name: Tester l'exécutable compilé
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\PaieDZ.exe" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { throw "Le test de l'exécutable a échoué (code $($p.ExitCode))" }
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PaieDZ-Windows
+          path: dist/PaieDZ.exe
+
+      - name: Publier la release « dernière version »
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete paiedz-latest --yes --cleanup-tag 2>$null
+          gh release create paiedz-latest dist/PaieDZ.exe `
+            --target "${{ github.sha }}" `
+            --title "PaieDZ (dernière version)" `
+            --notes "Exécutable Windows compilé et testé automatiquement. Téléchargez PaieDZ.exe ci-dessous et double-cliquez dessus (Python non requis)."
